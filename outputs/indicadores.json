@@ -1,0 +1,13 @@
+{
+    "total_ordenes": 2475,
+    "proveedores_unicos": 5,
+    "monto_total": 2024402213.0,
+    "monto_promedio": 817940.29,
+    "porc_anuladas": 0.0,
+    "periodo_inicio": "2022-12-05",
+    "periodo_fin": "2022-12-05",
+    "ihh": 5181.53,
+    "nivel_ihh": "Altamente concentrado",
+    "porc_fin_anio": 100.0,
+    "prop_atipicas": 12.08
+}

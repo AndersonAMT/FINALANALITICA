@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Análisis de Integridad – Pasajes Aéreos</title>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 40px;
+    background: #f4f6f8;
+    color: #222;
+}
+h1, h2, h3 {
+    color: #003366;
+}
+.section {
+    background: white;
+    padding: 30px;
+    margin-top: 35px;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+p {
+    text-align: justify;
+    line-height: 1.7;
+}
+ul {
+    margin-left: 30px;
+}
+.kpi-box {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.kpi {
+    background: #eef4fb;
+    padding: 20px;
+    border-radius: 8px;
+    width: 23%;
+    min-width: 180px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+.chart {
+    width: 100%;
+    height: 420px;
+}
+.kpi b { font-size: 13px; color:#445; }
+.kpi span { font-size: 20px; margin-top:8px; display:block; color:#002b5c; }
+
+@media (max-width: 900px) {
+    .kpi { width: 48%; }
+    .chart { height: 360px; }
+}
+
+@media (max-width: 520px) {
+    .kpi { width: 100%; }
+    body { margin: 16px; }
+}
+.highlight {
+    background: #eef4fb;
+    padding: 15px;
+    border-left: 5px solid #003366;
+    margin-top: 15px;
+}
+/* ================= ESTILO INSTITUCIONAL PDF ================= */
+h1 {
+    border-bottom: 4px solid #003366;
+    padding-bottom: 12px;
+}
+
+.section h2 {
+    border-left: 6px solid #003366;
+    padding-left: 14px;
+    background: linear-gradient(90deg, #eef4fb, transparent);
+}
+
+.section h3 {
+    margin-top: 25px;
+    color: #002b5c;
+}
+
+.section {
+    position: relative;
+}
+
+.section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #003366, #5fa8d3);
+    border-radius: 8px 8px 0 0;
+}
+
+.kpi {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
+.highlight {
+    font-size: 15px;
+    color: #003366;
+}
+.section h2 {
+    border-bottom: 3px solid #003366;
+    padding-bottom: 8px;
+}
+
+.section h3 {
+    margin-top: 25px;
+    color: #004b8d;
+}
+
+.chart {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Análisis de Integridad en Contrataciones Públicas<br>
+<small>Ventas de Pasajes y Paquetes Aéreos</small></h1>
+
+<!-- ================= OBJETIVO ================= -->
+<div class="section">
+<h2>1. Objetivo de la Investigación</h2>
+<p>
+El presente estudio tiene como finalidad realizar un análisis estadístico integral
+de las contrataciones públicas vinculadas a la adquisición de pasajes y paquetes
+aéreos, con el objetivo de identificar patrones de concentración del mercado,
+comportamientos atípicos de gasto, concentración temporal del presupuesto y
+potenciales riesgos en el cumplimiento procedimental.
+</p>
+</div>
+
+<!-- ================= PANORAMA GENERAL ================= -->
+<div class="section">
+<h2>2. Panorama General</h2>
+
+<div class="kpi-box">
+<div class="kpi"><b>Total de órdenes</b><br><span id="total_ordenes">—</span></div>
+<div class="kpi"><b>Proveedores únicos</b><br><span id="proveedores">—</span></div>
+<div class="kpi"><b>Monto total</b><br>S/ <span id="monto_total">—</span></div>
+<div class="kpi"><b>Órdenes anuladas</b><br><span id="porc_anuladas">—</span>%</div>
+</div>
+
+<p class="highlight">
+Periodo analizado: <b><span id="periodo">—</span></b>
+</p>
+</div>
+
+<!-- ================= CONCENTRACIÓN ================= -->
+<div class="section">
+<h2>3. Concentración del Mercado</h2>
+
+<p>
+Se evaluó la estructura del mercado mediante el Índice Herfindahl–Hirschman (IHH),
+permitiendo determinar el grado de dependencia del gasto público respecto a un
+conjunto reducido de proveedores.
+</p>
+
+<p class="highlight">
+IHH calculado: <b><span id="ihh">—</span></b><br>
+Nivel de concentración: <b><span id="nivel_ihh">—</span></b>
+</p>
+
+<h3>Top 5 Proveedores</h3>
+<div id="grafico_top5" class="chart"></div>
+</div>
+
+<p class="highlight">
+La alta participación de los principales proveedores evidencia un posible riesgo de
+dependencia estructural del Estado frente a un número reducido de operadores.
+Este comportamiento puede limitar la competencia efectiva y generar vulnerabilidades
+en términos de precios y continuidad del servicio.
+</p>
+
+<ul>
+<li>Dependencia operativa de proveedores dominantes</li>
+<li>Riesgo de colusión implícita</li>
+<li>Baja presión competitiva</li>
+</ul>
+
+<!-- ================= TEMPORAL ================= -->
+<div class="section">
+<h2>4. Análisis Temporal del Gasto</h2>
+
+<p>
+El análisis temporal evidencia una concentración significativa del gasto en los
+meses de cierre fiscal, lo que sugiere una ejecución intensiva del presupuesto
+hacia el final del ejercicio anual.
+</p>
+
+<div id="grafico_tiempo" class="chart"></div>
+</div>
+
+<p class="highlight">
+La concentración del gasto en los últimos meses del año fiscal sugiere una planificación
+presupuestal reactiva, lo que incrementa el riesgo de contrataciones aceleradas,
+errores procedimentales y menor control previo.
+</p>
+
+<!-- ================= EVOLUCIÓN ANUAL ================= -->
+<div class="section">
+<h2>4.1 Evolución Anual de las Compras</h2>
+
+<p>
+El análisis anual del gasto permite identificar la dinámica de ejecución presupuestal
+a lo largo del periodo evaluado, así como posibles incrementos atípicos, cambios
+estructurales en la demanda y años con mayor presión de gasto.
+</p>
+
+<div id="grafico_evolucion_anual" class="chart"></div>
+
+<p class="highlight">
+Este indicador facilita la detección de años con variaciones significativas en el
+monto contratado, lo cual puede estar asociado a cambios normativos, eventos
+extraordinarios o prácticas de concentración del gasto.
+</p>
+</div>
+
+<!-- ================= ATÍPICOS ================= -->
+<div class="section">
+<h2>5. Análisis de Montos y Órdenes Atípicas</h2>
+
+<p>
+Mediante el uso del rango intercuartílico (IQR) se identificaron órdenes cuyo monto
+se encuentra significativamente por encima del comportamiento general.
+</p>
+
+<p class="highlight">
+Proporción de órdenes atípicas: <b><span id="prop_atipicas">—</span>%</b>
+</p>
+
+<div id="grafico_box" class="chart"></div>
+</div>
+
+<ul>
+<li>Órdenes significativamente superiores al promedio</li>
+<li>Posible fraccionamiento previo o acumulación irregular</li>
+<li>Necesidad de auditoría individualizada</li>
+</ul>
+
+<!-- ================= CONCENTRACIÓN POR TIPO ================= -->
+<div class="section">
+<h2>5.1 Concentración del Gasto por Tipo de Contratación</h2>
+
+<p>
+Se analizó la composición del gasto público diferenciando entre la adquisición de
+pasajes aéreos individuales y la contratación de paquetes aéreos, con el fin de
+identificar posibles estrategias de agrupamiento del gasto y riesgos de fraccionamiento
+indirecto.
+</p>
+
+<div id="grafico_concentracion_tipo" class="chart"></div>
+
+<p class="highlight">
+Una alta concentración del gasto en paquetes aéreos puede indicar procesos de
+contratación agregada, mientras que una predominancia de pasajes individuales
+podría sugerir fragmentación de compras o uso intensivo de órdenes de menor cuantía.
+</p>
+</div>
+
+<!-- ================= CONCLUSIONES ================= -->
+<div class="section">
+<h2>6. Conclusión General y Veredicto</h2>
+
+<p>
+La evidencia estadística sugiere la existencia de patrones de concentración del
+mercado, ejecución temporal intensiva y presencia de órdenes atípicas, los cuales
+configuran un escenario de riesgo moderado a alto en las contrataciones analizadas.
+</p>
+
+<p class="highlight">
+<b>Veredicto final:</b> Se identifican indicadores de riesgo relevantes que ameritan
+análisis cualitativo complementario y fortalecimiento de controles preventivos.
+</p>
+
+</div>
+
+<!-- ================= CARGA DE DATOS Y GRÁFICOS ================= -->
+<script>
+Promise.all([
+    fetch("indicadores.json").then(r => r.json()),
+    fetch("graficos.json").then(r => r.json())
+])
+.then(([ind, figs]) => {
+
+    document.getElementById("total_ordenes").innerText =
+        ind.total_ordenes.toLocaleString();
+
+    document.getElementById("proveedores").innerText =
+        ind.proveedores_unicos;
+
+    document.getElementById("monto_total").innerText =
+        Number(ind.monto_total).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    document.getElementById("porc_anuladas").innerText =
+        (Number(ind.porc_anuladas)).toLocaleString('es-PE', {maximumFractionDigits:2});
+
+    document.getElementById("periodo").innerText =
+        ind.periodo_inicio + " – " + ind.periodo_fin;
+
+    document.getElementById("ihh").innerText =
+        (Number(ind.ihh)).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    document.getElementById("nivel_ihh").innerText =
+        ind.nivel_ihh;
+
+    document.getElementById("prop_atipicas").innerText =
+        (Number(ind.prop_atipicas)).toLocaleString('es-PE', {maximumFractionDigits:2});
+
+    // === GRAFICOS ===
+    Plotly.newPlot("grafico_top5", figs.top5.data, figs.top5.layout, {responsive: true});
+    Plotly.newPlot("grafico_tiempo", figs.tiempo.data, figs.tiempo.layout, {responsive: true});
+    Plotly.newPlot("grafico_box", figs.box.data, figs.box.layout, {responsive: true});
+    Plotly.newPlot(
+    "grafico_evolucion_anual",
+    figs.evolucion_anual.data,
+    figs.evolucion_anual.layout,
+    { responsive: true }
+);
+
+Plotly.newPlot(
+    "grafico_concentracion_tipo",
+    figs.concentracion_tipo.data,
+    figs.concentracion_tipo.layout,
+    { responsive: true }
+);
+
+})
+.catch(err => {
+    console.error("Error cargando dashboard:", err);
+});
+
+</script>
+
+</body>
+</html>
